@@ -1,0 +1,37 @@
+name: Lean 4 Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build library (zero warnings)
+        run: lake build
+
+      - name: Check for sorry, axiom, and native_decide
+        run: |
+          if grep -rnE "\bsorry\b|\badmit\b|\baxiom\b|\bnative_decide\b|\bunsafe\b|implemented_by|@\[extern" F2xZ.lean F2xZ/; then
+            echo "Found forbidden construct!"
+            exit 1
+          fi
+
+      - name: Verify main theorem statements and axioms
+        run: |
+          lake env lean --stdin <<'EOF'
+          import F2xZ
+          #check @F2xZ.word_problem_not_mcf
+          #check @F2xZ.word_problem_not_mcf'
+          #print axioms F2xZ.word_problem_not_mcf
+          #print axioms F2xZ.word_problem_not_mcf'
+          EOF

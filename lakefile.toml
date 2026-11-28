@@ -1,0 +1,6 @@
+name = "f2xz-not-mcfl"
+version = "1.0.0"
+defaultTargets = ["F2xZ"]
+
+[[lean_lib]]
+name = "F2xZ"

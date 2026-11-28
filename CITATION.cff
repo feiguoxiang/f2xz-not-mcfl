@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you cite this formalisation or accompanying paper, please use the metadata below."
+title: "The word problem of F₂ × ℤ is not multiple context-free (Lean 4 Formalisation)"
+type: software
+authors:
+  - family-names: Fei
+    given-names: Guoxiang
+    email: gxfguoxiang@gmail.com
+    orcid: "https://orcid.org/0009-0002-8510-5794"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/feiguoxiang/f2xz-not-mcfl"
+keywords:
+  - word problem
+  - multiple context-free language
+  - right-angled Artin group
+  - counting quasimorphism
+  - Lean 4

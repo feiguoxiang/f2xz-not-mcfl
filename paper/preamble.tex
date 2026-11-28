@@ -1,0 +1,204 @@
+\documentclass[10pt,a4paper]{article}
+
+% ==============================================================================
+%  arXiv Preprint Typography & Layout (XeLaTeX)
+% ==============================================================================
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  left=25mm,
+  right=25mm,
+  top=24mm,
+  bottom=24mm,
+  headheight=20pt,
+  headsep=8mm,
+  footskip=12mm
+}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{unicode-math}
+
+\setmainfont{LibertinusSerif-Regular.otf}[
+  Ligatures=TeX,
+  BoldFont=LibertinusSerif-Bold.otf,
+  ItalicFont=LibertinusSerif-Italic.otf,
+  BoldItalicFont=LibertinusSerif-BoldItalic.otf
+]
+\setsansfont{LibertinusSans-Regular.otf}[
+  Ligatures=TeX,
+  BoldFont=LibertinusSans-Bold.otf,
+  ItalicFont=LibertinusSans-Italic.otf
+]
+\setmonofont{Inconsolatazi4-Regular.otf}[
+  Scale=0.80,
+  BoldFont=Inconsolatazi4-Bold.otf,
+  AutoFakeSlant=0.16
+]
+\setmathfont{LibertinusMath-Regular.otf}
+
+\linespread{1.15}
+\setlength{\emergencystretch}{1.8em}
+
+\usepackage[dvipsnames,svgnames]{xcolor}
+\definecolor{AccentNavy}{HTML}{1B365D}
+\definecolor{AccentBurgundy}{HTML}{7A2031}
+\definecolor{AccentTeal}{HTML}{1D5C58}
+\definecolor{RuleGray}{HTML}{CBD3DC}
+\definecolor{MetaGray}{HTML}{556070}
+\definecolor{CodeBg}{HTML}{F7F8FA}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, topsep=3pt}
+
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  skip=7pt
+}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+
+\usepackage{listings}
+\makeatletter
+\lst@InputCatcodes
+\def\lst@DefEC{%
+ \lst@CCECUse \lst@ProcessLetter
+  ^^80^^81^^82^^83^^84^^85^^86^^87^^88^^89^^8a^^8b^^8c^^8d^^8e^^8f%
+  ^^90^^91^^92^^93^^94^^95^^96^^97^^98^^99^^9a^^9b^^9c^^9d^^9e^^9f%
+  ^^a0^^a1^^a2^^a3^^a4^^a5^^a6^^a7^^a8^^a9^^aa^^ab^^ac^^ad^^ae^^af%
+  ^^b0^^b1^^b2^^b3^^b4^^b5^^b6^^b7^^b8^^b9^^ba^^bb^^bc^^bd^^be^^bf%
+  ^^c0^^c1^^c2^^c3^^c4^^c5^^c6^^c7^^c8^^c9^^ca^^cb^^cc^^cd^^ce^^cf%
+  ^^d0^^d1^^d2^^d3^^d4^^d5^^d6^^d7^^d8^^d9^^da^^db^^dc^^dd^^de^^df%
+  ^^e0^^e1^^e2^^e3^^e4^^e5^^e6^^e7^^e8^^e9^^ea^^eb^^ec^^ed^^ee^^ef%
+  ^^f0^^f1^^f2^^f3^^f4^^f5^^f6^^f7^^f8^^f9^^fa^^fb^^fc^^fd^^fe^^ff%
+  ^^^^27e8^^^^27e9^^^^2192^^^^2194^^^^2200^^^^2203^^^^2208^^^^2209%
+  ^^^^2260^^^^2264^^^^2265^^^^2227^^^^2228^^^^22a2^^^^21d2^^^^2218%
+  ^^^^03b5^^^^03b1^^^^03b2^^^^03b3^^^^03b4^^^^21a6^^^^2022%
+  ^^^^0393^^^^0394^^^^0398^^^^039e^^^^03a3^^^^03a0^^^^2081^^^^2082%
+  ^^00}
+\lst@RestoreCatcodes
+\makeatother
+\lstdefinelanguage{Lean4}{
+  morekeywords={inductive,structure,where,def,noncomputable,theorem,lemma,by,
+    intro,exact,apply,cases,induction,with,have,let,match,if,then,else,fun,
+    namespace,end,import,open,variable,deriving,rw,simp,simpa,obtain,rcases,
+    refine,subst,omega,unfold,Prop,Type,List,Nat,Bool,Option,some,none,true,
+    false,mutual,rfl,inferInstance,axiom,abbrev,change,dsimp,decide,classical,
+    section,private,macro,syntax},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize\color{black!90},
+  keywordstyle=\bfseries\color{AccentNavy},
+  commentstyle=\itshape\color{MetaGray},
+  stringstyle=\color{AccentBurgundy},
+  backgroundcolor=\color{CodeBg},
+  frame=tb,
+  rulecolor=\color{RuleGray},
+  framesep=5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=7pt,
+  belowskip=7pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  literate=
+    {(}{{(}}1
+    {)}{{)}}1
+    {→}{{$\to$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {∈}{{$\in$}}1
+    {∉}{{$\notin$}}1
+    {≠}{{$\neq$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {¬}{{$\neg$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {⊢}{{$\vdash$}}1
+    {⇒}{{$\Rightarrow$}}1
+    {×}{{$\times$}}1
+    {∘}{{$\circ$}}1
+    {•}{{$\bullet$}}1
+    {ε}{{$\varepsilon$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {γ}{{$\gamma$}}1
+    {δ}{{$\delta$}}1
+    {Γ}{{$\Gamma$}}1
+    {Δ}{{$\Delta$}}1
+    {Θ}{{$\Theta$}}1
+    {Ξ}{{$\Xi$}}1
+    {Σ}{{$\Sigma$}}1
+    {Π}{{$\Pi$}}1
+    {↦}{{$\mapsto$}}1
+    {·}{{$\cdot$}}1
+    {₁}{{$_1$}}1
+    {₂}{{$_2$}}1
+}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=AccentNavy,
+  citecolor=AccentBurgundy,
+  urlcolor=AccentTeal,
+  pdftitle={The word problem of F2 x Z is not multiple context-free},
+  pdfauthor={FEI Guoxiang}
+}
+
+% ==============================================================================
+%  arXiv Preprint Header, Section Styles, Theorem Environments
+% ==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{MetaGray} The word problem of \ensuremath{F_2\times\mathbb{Z}} is not multiple context-free}
+\fancyhead[R]{\footnotesize\scshape\color{MetaGray} Preprint}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{black}}{\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{14pt}{5pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!90}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titleformat{\subsubsection}{\normalsize\itshape\color{black!90}}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}

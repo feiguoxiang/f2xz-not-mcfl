@@ -1,0 +1,623 @@
+\input{preamble}
+
+% ==============================================================================
+%  Notation
+% ==============================================================================
+\newcommand{\lean}[1]{\textup{\texttt{#1}}}
+\newcommand{\WP}{\mathrm{WP}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\fN}{\mathfrak{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\inv}[1]{{#1}^{-1}}
+\newcommand{\cb}[1]{\overline{c}(#1)}
+\newcommand{\Pref}{\mathrm{Pref}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\BB}{\mathbb{B}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  \vspace*{-6mm}
+  {\color{black}\rule{\linewidth}{1.6pt}}\\[9pt]
+  {\LARGE\bfseries The word problem of $F_2\times\Z$\\[3pt]
+  is not multiple context-free}\\[8pt]
+  {\color{black}\rule{\linewidth}{0.6pt}}\\[10pt]
+  {\normalsize\scshape FEI Guoxiang}\\[3pt]
+  {\small\color{MetaGray} Independent Researcher $\cdot$ \href{mailto:gxfguoxiang@gmail.com}{gxfguoxiang@gmail.com}}\\[2pt]
+  {\small\color{MetaGray} ORCID:~\href{https://orcid.org/0009-0002-8510-5794}{0009-0002-8510-5794} $\cdot$ November 2026}
+\end{center}
+
+\vspace{4pt}
+\begin{quote}
+\small
+\noindent\textbf{Abstract.}\enspace
+We prove that the word problem of the group $F_2\times\Z$ is not a multiple context-free language. This confirms a conjecture of Gilman, Kropholler and Schleimer~\cite{gks}. As they observed, it follows that a right-angled Artin group has multiple context-free word problem if and only if its defining graph is a disjoint union of complete graphs, that is, if and only if the group is a free product of free abelian groups. The proof is elementary. A word of the word problem that walks through a finite tree in the Cayley graph of $F_2$ and writes a letter $t$ or $t^{-1}$ at every leaf must be cut by a grammar into pieces with boundedly many factors. If every edge of the tree is spelled by a different code word, a counting quasimorphism in the style of Brooks shows that the number of leaves inside such a piece is a signed sum of boundedly many subtree sizes. For a tree whose two halves are built from binary and from ternary branching, this is excluded by an arithmetic lemma that separates short sums of powers of~$2$ from short sums of powers of~$3$. The main theorem has been formalised and checked in the Lean~4 proof assistant.
+
+\vspace{4pt}
+\noindent\textbf{Keywords:}\enspace word problem $\cdot$ multiple context-free language $\cdot$ right-angled Artin group $\cdot$ counting quasimorphism $\cdot$ Lean~4.
+
+\vspace{2pt}
+\noindent\textbf{2020 Mathematics Subject Classification:}\enspace 20F10, 68Q45, 20F36.
+\end{quote}
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+
+The word problem of a group with a finite generating set is the language of all words in the generators and their inverses that represent the identity. Which groups have a word problem in a given class of formal languages is a classical question: the word problem is regular exactly for finite groups, and context-free exactly for virtually free groups, by the theorem of Muller and Schupp~\cite{mullerschupp} together with Dunwoody's accessibility theorem~\cite{dunwoody}.
+
+Multiple context-free languages were introduced by Seki, Matsumura, Fujii and Kasami~\cite{seki}; they coincide with the languages of linear context-free rewriting systems~\cite{vwj}. Interest in groups with multiple context-free word problem began with Salvati's theorem~\cite{salvati} that the word problem of $\Z^2$ is multiple context-free. Ho~\cite{ho} extended this to $\Z^n$, and Gebhardt, Meunier and Salvati~\cite{gms} showed that dimension $n$ suffices. Kropholler and Spriano~\cite{ks} proved that the class of groups with multiple context-free word problem is closed under free products. In the other direction, Gilman, Kropholler and Schleimer~\cite{gks} showed that the word problems of $F_2\times F_2$ and of the right-angled Artin group of the path with four vertices are not multiple context-free. They deduced that a right-angled Artin group with multiple context-free word problem has a defining graph in the smallest class of graphs that contains a point and is closed under disjoint unions and under adding a vertex adjacent to all others~\cite[Theorem~12]{gks}, and they conjectured that the word problem of $F_2\times\Z$ is not multiple context-free~\cite[Conjecture~13]{gks}. Duncan, Elder, Frenkel and Lyu~\cite{defl} recently gave new proofs of the two results on $F_2\times F_2$ and on the path with four vertices, and record that the case of $F_2\times\Z$ is still unknown~\cite[Section~5.1]{defl}. We prove the conjecture.
+
+\begin{theorem}\label{thm:main}
+The word problem of $F_2\times\Z$ is not multiple context-free.
+\end{theorem}
+
+Multiple context-free languages form a full abstract family of languages~\cite[Theorem~3.9]{seki}; in particular they are closed under inverse homomorphisms. So the statement does not depend on the generating set, and it passes to overgroups.
+
+\begin{corollary}\label{cor:subgroup}
+If a finitely generated group contains a subgroup isomorphic to $F_2\times\Z$, then its word problem is not multiple context-free.
+\end{corollary}
+
+For a finite simple graph $\Gamma$ let $A(\Gamma)$ be the right-angled Artin group with one generator for every vertex and one commutation relation for every edge.
+
+\begin{corollary}\label{cor:raag}
+For a finite simple graph\/ $\Gamma$ the following are equivalent:
+\begin{enumerate}
+  \item[\textup{(i)}] the word problem of $A(\Gamma)$ is multiple context-free;
+  \item[\textup{(ii)}] $\Gamma$ is a disjoint union of complete graphs;
+  \item[\textup{(iii)}] $A(\Gamma)$ is isomorphic to a free product of finitely many free abelian groups of finite rank.
+\end{enumerate}
+\end{corollary}
+
+The equivalence of (i) and (ii) is Conjecture~14 of~\cite{gks}; that it follows from Theorem~\ref{thm:main} was observed there. The methods used so far to show that a word problem is not multiple context-free do not reach $F_2\times\Z$. The argument of~\cite{gks} intersects the word problem with a regular language and shows that the result is not semilinear, and it leaves open exactly the graphs of the class described above; the path on three vertices, whose group is $F_2\times\Z$, is the smallest graph in that class that is not a disjoint union of complete graphs. The criterion of~\cite[Section~6]{defl} needs an undecidable rational subset membership problem, while this problem is decidable for $F_2\times\Z$ by the theorem of Lohrey and Steinberg~\cite{ls}.
+
+\paragraph{Idea of the proof.}
+Let $\Sigma=\{a,b,A,B,t,T\}$, where $A,B,T$ stand for the inverses of the generators $a,b$ of $F_2$ and $t$ of $\Z$. A depth-first walk through a finite tree in the Cayley graph of $F_2$ that writes one letter $t$ or $T$ at each leaf is a word of the word problem as soon as the two letters occur equally often. A grammar that generates such a word must contain, somewhere in the derivation, a tuple of factors $(u_1,\dots,u_m)$ with $m$ bounded, containing a constant fraction of the letters $t$, and such that replacing it by a fixed short tuple again gives a word of the language. The second property has two consequences. First, the tuple contains almost as many letters $T$ as letters $t$. Second, deleting the factors and inserting the short ones leaves a word that is trivial in $F_2$.
+
+We spell every edge of the tree by its own code word, $a^nb$ or $ba^nb$ with a number $n$ used only once. Then the second consequence is very restrictive. We make this precise with a function $\Psi_\omega$ on $F_2$ that counts occurrences of the words $ba^nbb$, with weights $\omega(n)$, minus occurrences of their inverses. It is a counting quasimorphism in the sense of Brooks~\cite{brooks}: the defect $\Psi_\omega(gh)-\Psi_\omega(g)-\Psi_\omega(h)$ is a signed sum of at most six weights. For a suitable choice of weights, $\Psi_\omega$ evaluated on a prefix of the tree word is the number of leaves read so far, up to one subtree size. Telescoping along the factors $u_1,\dots,u_m$ then shows that the number of letters $t$ in the tuple is a signed sum of boundedly many numbers, each of which is the number of $t$-leaves below some node; the same holds for $T$.
+
+Finally we choose the tree. Its left half is a complete binary tree with a complete ternary tree attached at every leaf, and all its leaves carry $t$; its right half is a complete ternary tree with a complete binary tree attached at every leaf, and all its leaves carry $T$. Both halves have $2^d3^e$ leaves. After dividing by $2^d3^e$, the count of $t$ becomes, up to a small error, a short sum of numbers $\pm2^{-i}$ lying in a fixed interval inside $(0,1)$, and the count of $T$ a short sum of numbers $\pm3^{-j}$ and $\pm2\cdot3^{-j}$. An induction on the number of terms shows that two such sums stay at a definite distance from each other (Lemma~\ref{lem:core}), which contradicts the first consequence.
+
+\paragraph{Formal verification.}
+Theorem~\ref{thm:main} has been formalised in Lean~4~\cite{lean4}, for grammars in the sense of Seki et al.\ and with the word problem defined by the presentation $\langle a,b,t\mid ta=at,\ tb=bt\rangle$. The formal statement and its relation to the text are described in Section~\ref{sec:lean}. The corollaries are not formalised.
+
+\paragraph{Organisation.}
+Section~\ref{sec:mcfg} recalls multiple context-free grammars and proves two standard lemmas about derivation trees. Section~\ref{sec:tree} defines tree words. Section~\ref{sec:psi} introduces the counting function and proves the telescoping lemma, and Section~\ref{sec:count} applies it to tree words. Section~\ref{sec:arith} contains the arithmetic. Section~\ref{sec:proof} proves Theorem~\ref{thm:main}, Section~\ref{sec:cor} the corollaries, and Section~\ref{sec:lean} describes the formalisation.
+
+\paragraph{Notation.}
+For a word $w$ and a letter $x$ we write $\abs{w}$ for the length of $w$ and $\abs{w}_x$ for the number of occurrences of $x$ in $w$. Let $\pi\colon\Sigma^*\to F_2$ be the homomorphism that erases $t$ and $T$ and sends $a,b,A,B$ to $a,b,\inv a,\inv b$. The word problem of $F_2\times\Z$ with respect to the generators $a,b,t$ is
+\[
+  \WP=\{\,w\in\Sigma^* : \pi(w)=1 \text{ and } \abs{w}_t=\abs{w}_T\,\}.
+\]
+Elements of $F_2$ are identified with reduced words over $\{a,b,A,B\}$. A word is \emph{positive} if it uses only the letters $a$ and $b$; positive words are reduced.
+
+% ==============================================================================
+\section{Multiple context-free grammars}\label{sec:mcfg}
+% ==============================================================================
+
+We use the non-erasing form of multiple context-free grammars, which are the linear context-free rewriting systems of~\cite{vwj}.
+
+\begin{definition}\label{def:mcfg}
+A \emph{grammar} is $G=(\mathcal{N},\Sigma,\mathcal{P},S)$, where $\mathcal{N}$ is a finite set of nonterminals, each $A\in\mathcal{N}$ with a dimension $\dim A\ge1$, where $S\in\mathcal{N}$ has dimension~$1$, and $\mathcal{P}$ is a finite set of rules
+\[
+  A(s_1,\dots,s_m)\leftarrow B_1(x^1_1,\dots,x^1_{m_1}),\ \dots,\ B_n(x^n_1,\dots,x^n_{m_n})\qquad(n\ge0).
+\]
+Here $m=\dim A$, $m_i=\dim B_i$, the $x^i_j$ are pairwise distinct variables, each $s_j$ is a word over $\Sigma$ and these variables, and every variable occurs exactly once in $s_1s_2\cdots s_m$. A \emph{fact} is an expression $A(u_1,\dots,u_m)$ with $u_j\in\Sigma^*$. A fact $A(u_1,\dots,u_m)$ is \emph{derivable} if it is obtained from a rule as above by substituting for the variables of each $B_i$ the components of a derivable fact $B_i(v_1,\dots,v_{m_i})$. A \emph{derivation tree} records this: every node carries a rule and the fact it produces, and its children are the nodes that produce the facts substituted into the body of the rule. The language of $G$ is $L(G)=\{w : S(w)\text{ is derivable}\}$.
+\end{definition}
+
+Every multiple context-free language in the sense of~\cite{seki} is $L(G)$ for such a grammar: the definition there allows rules in which a variable of the body does not occur in the head, and such rules can be eliminated~\cite[Lemma~2.2, condition~(f3)]{seki}. So we may work with Definition~\ref{def:mcfg}.
+
+For a fact $f=A(u_1,\dots,u_m)$ and $x\in\Sigma$ put $\abs{f}_x=\sum_j\abs{u_j}_x$. Fix a grammar $G$ and let
+\begin{itemize}
+  \item $k$ be the largest dimension of a nonterminal,
+  \item $r_0$ the largest number of nonterminals in the body of a rule,
+  \item $R_0$ the largest number of occurrences of letters of\/ $\Sigma$ in $s_1\cdots s_m$ over all rules.
+\end{itemize}
+For every nonterminal $A$ that has a derivable fact, fix one derivable fact $A(\hat u^A_1,\dots,\hat u^A_m)$, and let $C_0$ be the largest value of $\abs{\hat u^A_1}+\dots+\abs{\hat u^A_m}$.
+
+\begin{lemma}[contexts]\label{lem:context}
+Let $\nu$ be a node of a derivation tree of $S(w)$, with fact $A(u_1,\dots,u_m)$. There are words $w_0,\dots,w_m\in\Sigma^*$ and a permutation $\sigma$ of\/ $\{1,\dots,m\}$ such that
+\[
+  w=w_0\,u_{\sigma(1)}\,w_1\,u_{\sigma(2)}\,w_2\cdots u_{\sigma(m)}\,w_m ,
+\]
+and such that for every derivable fact $A(u'_1,\dots,u'_m)$ the word $w_0\,u'_{\sigma(1)}\,w_1\cdots u'_{\sigma(m)}\,w_m$ belongs to $L(G)$.
+\end{lemma}
+
+\begin{proof}
+By induction on the depth of $\nu$. For the root, $m=1$ and $w_0=w_1=\eps$. Let $\nu$ be a child of $\hat\nu$, whose fact is $B(v_1,\dots,v_p)$, obtained from a rule $B(s_1,\dots,s_p)\leftarrow\dots,A(x_1,\dots,x_m),\dots$ in which the displayed occurrence of $A$ corresponds to $\nu$. By induction $w=\hat w_0v_{\tau(1)}\hat w_1\cdots v_{\tau(p)}\hat w_p$ with the substitution property for $B$. Each $v_j$ is $s_j$ with the variables replaced, and $x_1,\dots,x_m$ occur exactly once each in $s_{\tau(1)}\cdots s_{\tau(p)}$. Reading them from left to right defines $\sigma$, and the material between consecutive occurrences defines $w_0,\dots,w_m$. If $A(u')$ is derivable, then replacing the fact of $\nu$ by $A(u')$ in the rule instance at $\hat\nu$ gives a derivable fact $B(v')$ in which only the occurrences of the $x_i$ have changed, and the induction hypothesis applied to $B(v')$ gives the claim.
+\end{proof}
+
+\begin{lemma}[a node of intermediate size]\label{lem:mid}
+Let $x\in\Sigma$, let $w\in L(G)$ with $L=\abs{w}_x\ge\max(1,6R_0)$, and fix a derivation tree of $S(w)$. There is a node whose fact $f$ satisfies
+\[
+  L\le 2(r_0+1)\,\abs{f}_x \qquad\text{and}\qquad 3\,\abs{f}_x\le 2L .
+\]
+\end{lemma}
+
+\begin{proof}
+If a node has fact $f$ and its children have facts $f_1,\dots,f_n$, then $\abs{f}_x\le R_0+\sum_i\abs{f_i}_x$, because every variable occurs exactly once in the head of the rule. We descend from the root, keeping the first inequality. At the root $\abs{f}_x=L$. Suppose the current node satisfies the first inequality but $3\abs{f}_x>2L$. Since $R_0\le L/6$,
+\[
+  \sum_i\abs{f_i}_x\ \ge\ \abs{f}_x-R_0\ >\ \tfrac23L-\tfrac16L=\tfrac12L>0 ,
+\]
+so $1\le n\le r_0$ and some child has $\abs{f_i}_x>L/(2r_0)$, hence $L\le2(r_0+1)\abs{f_i}_x$. We move to this child. The tree is finite, so the descent stops, at a node with both properties.
+\end{proof}
+
+% ==============================================================================
+\section{Tree words}\label{sec:tree}
+% ==============================================================================
+
+\begin{definition}\label{def:tree}
+A \emph{labelled tree} $\cT$ consists of
+\begin{itemize}
+  \item a finite non-empty set $\fN\subset\{0,1\}^*$ of \emph{nodes}, closed under prefixes, such that for every $\beta\in\fN$ either both $\beta0,\beta1\in\fN$ ($\beta$ is \emph{internal}) or neither ($\beta$ is a \emph{leaf});
+  \item an injective map $N$ from $\fN$ to the positive integers;
+  \item a letter $\lambda(\beta)\in\{t,T\}$ for every leaf $\beta$.
+\end{itemize}
+We write $\gamma\le\beta$ when $\gamma$ is a prefix of $\beta$. The \emph{code} of a node is
+\[
+  c(\beta)=\begin{cases} a^{N(\beta)}\,b & \text{if $\beta$ ends with $0$,}\\[2pt] b\,a^{N(\beta)}\,b & \text{if $\beta$ ends with $1$ or $\beta=\eps$.}\end{cases}
+\]
+For a word $c=c_1\cdots c_r$ over $\{a,b\}$ let $\overline{c}$ be its formal inverse, the word $C_r\cdots C_1$ in the capital letters, and write $\cb{\beta}$ for the formal inverse of $c(\beta)$. Define $W(\beta)\in\Sigma^*$ by $W(\beta)=\lambda(\beta)$ for a leaf and
+\[
+  W(\beta)=c(\beta0)\,W(\beta0)\,\cb{\beta0}\ c(\beta1)\,W(\beta1)\,\cb{\beta1}
+\]
+for an internal node. The \emph{tree word} is $w(\cT)=c(\eps)\,W(\eps)\,\cb{\eps}$. The \emph{path words} are $P(\eps)=c(\eps)$ and $P(\beta i)=P(\beta)\,c(\beta i)$; they are positive words. Let $\Pref$ be the set of all prefixes of path words. For $x\in\{t,T\}$ put
+\[
+  \mu_x(\beta)=\abs{W(\beta)}_x ,
+\]
+the number of leaves below $\beta$ (including $\beta$ itself, if it is a leaf) that carry the letter $x$, and let $V_x=\{0\}\cup\{\mu_x(\beta):\beta\in\fN\}$.
+\end{definition}
+
+So the tree word walks through the tree depth first. It goes down an edge by writing the code of the lower node and comes back by writing its formal inverse, and at each leaf it writes the letter of the leaf. The root is entered through a code of its own, as if it were a $1$-child.
+
+\begin{lemma}\label{lem:treeword}
+For every labelled tree, $\pi(w(\cT))=1$ and $\abs{w(\cT)}_x=\mu_x(\eps)$ for $x\in\{t,T\}$. Moreover $\mu_x(\beta)=\mu_x(\beta0)+\mu_x(\beta1)$ for every internal node $\beta$.
+\end{lemma}
+
+\begin{proof}
+Since $\pi(c\,\overline c)=1$ for every positive word $c$, induction gives $\pi(W(\beta))=1$ for all $\beta$, hence $\pi(w(\cT))=1$. Codes and their inverses contain neither $t$ nor $T$, which gives the other two statements.
+\end{proof}
+
+% ==============================================================================
+\section{A counting function on the free group}\label{sec:psi}
+% ==============================================================================
+
+Throughout this section $\omega$ is a fixed function from the positive integers to $\Z$. An integer is called \emph{$K$-short} if it can be written as
+\[
+  \omega(n_1)+\dots+\omega(n_r)-\omega(n'_1)-\dots-\omega(n'_s)\qquad\text{with } r+s\le K.
+\]
+The sum of a $K$-short and a $K'$-short number is $(K+K')$-short, and the negative of a $K$-short number is $K$-short.
+
+\begin{definition}\label{def:psi}
+Let $u$ be a word over $\{a,b,A,B\}$. An \emph{occurrence of exponent $n$} in $u$, for $n\ge1$, is an occurrence of the factor $b\,a^n\,b\,b$ in $u$. Let $\Phi_\omega(u)$ be the sum of $\omega(n)$ over all occurrences in $u$, of all exponents. For $g\in F_2$, written as a reduced word, put
+\[
+  \Psi_\omega(g)=\Phi_\omega(g)-\Phi_\omega(\inv g).
+\]
+\end{definition}
+
+An occurrence is determined by the position of its last letter, and it can be recognised by an automaton that reads $u$ from left to right and remembers whether the letters just read have the form $b\,a^n$ or $b\,a^n\,b$, together with the number $n$; this is how the function is defined in the formalisation. The function $\Psi_\omega$ is a weighted sum of the counting quasimorphisms of Brooks~\cite{brooks} for the words $ba^nbb$. The next lemma is the usual computation of the defect, with attention to which weights appear.
+
+\begin{lemma}\label{lem:quasi}
+\begin{enumerate}
+  \item[\textup{(a)}] For all words $x,y$ over $\{a,b,A,B\}$, the difference $\Phi_\omega(xy)-\Phi_\omega(x)-\Phi_\omega(y)$ is $0$ or a single value $\omega(n)$.
+  \item[\textup{(b)}] $\Psi_\omega(1)=0$ and $\Psi_\omega(\inv g)=-\Psi_\omega(g)$ for all $g\in F_2$.
+  \item[\textup{(c)}] For all $g,h\in F_2$, the number $\Psi_\omega(gh)-\Psi_\omega(g)-\Psi_\omega(h)$ is $6$-short.
+  \item[\textup{(d)}] If $g\in F_2$ is represented by a word of length $L$, then $\Psi_\omega(g)$ is $2L$-short.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Two different occurrences in a word share at most one letter. Indeed, two occurrences that begin at the same position are equal. Let $ba^nbb$ occupy the positions $i,\dots,i+n+2$ and let a second occurrence $ba^mbb$ begin at a position $j$ with $i<j\le i+n+2$. Position $j$ carries $b$, so $j=i+n+1$ or $j=i+n+2$. In the first case position $j+1$ carries $b$, while the second occurrence has $a$ there because $m\ge1$. So $j=i+n+2$. An occurrence in $xy$ lies inside $x$, or inside $y$, or contains the last letter of $x$ and the first letter of $y$, and by what we just showed at most one occurrence is of the third kind.
+
+(b) is clear from the definition.
+
+(c) Let $S$ be the longest suffix of $g$ whose inverse is a prefix of $h$, and write $g=U_1S$ and $h=\inv S\,V_2$ as reduced words. Then $U_1V_2$ is the reduced word of $gh$. Apply (a) to the six products $U_1V_2$, $\inv{V_2}\inv{U_1}$, $U_1S$, $\inv S\inv{U_1}$, $\inv SV_2$ and $\inv{V_2}S$, with correction terms $\theta_1,\dots,\theta_6$, each $0$ or a value of $\omega$. In
+\[
+  \Psi_\omega(U_1V_2)-\Psi_\omega(U_1S)-\Psi_\omega(\inv SV_2)
+\]
+all terms $\Phi_\omega(U_1)$, $\Phi_\omega(V_2)$, $\Phi_\omega(S)$, $\Phi_\omega(\inv{U_1})$, $\Phi_\omega(\inv{V_2})$, $\Phi_\omega(\inv S)$ cancel, and what remains is $\theta_1-\theta_2-\theta_3+\theta_4-\theta_5+\theta_6$.
+
+(d) The reduced word of $g$ has length at most $L$, and so has its inverse. Different occurrences in a word end at different positions, so each of the two words has at most $L$ occurrences.
+\end{proof}
+
+\begin{lemma}[telescoping]\label{lem:tele}
+Let
+\[
+  w=w_0\,u_1\,w_1\cdots u_m\,w_m\qquad\text{and}\qquad w'=w_0\,u'_1\,w_1\cdots u'_m\,w_m
+\]
+be words over $\Sigma$ with $\pi(w)=\pi(w')=1$, and let $p_q=w_0u_1w_1\cdots u_{q-1}w_{q-1}$ be the prefix of $w$ before $u_q$. Then
+\[
+  \sum_{q=1}^{m}\Bigl(\Psi_\omega\bigl(\pi(p_qu_q)\bigr)-\Psi_\omega\bigl(\pi(p_q)\bigr)\Bigr)
+\]
+is $K$-short for $K=18m+2\sum_q\abs{u'_q}$.
+\end{lemma}
+
+\begin{proof}
+Let $p'_q=w_0u'_1w_1\cdots u'_{q-1}w_{q-1}$ and put
+\[
+  E_q=\pi(p'_q)\,\inv{\pi(p_q)},\qquad E^+_q=\pi(p'_qu'_q)\,\inv{\pi(p_qu_q)} .
+\]
+Then $E_1=1$, and $E_{q+1}=E^+_q$ because both prefixes are extended by the same word $w_q$. For the same reason $E^+_m=\pi(w')\,\inv{\pi(w)}=1$. Moreover
+\[
+  E^+_q=E_q\cdot\pi(p_q)\cdot\pi(u'_q)\cdot\inv{\pi(p_qu_q)} .
+\]
+Three applications of Lemma~\ref{lem:quasi}(c) and one of (b) show that
+\[
+  \Psi_\omega(E^+_q)-\Psi_\omega(E_q)-\Psi_\omega(\pi(p_q))-\Psi_\omega(\pi(u'_q))+\Psi_\omega(\pi(p_qu_q))
+\]
+is $18$-short, and $\Psi_\omega(\pi(u'_q))$ is $2\abs{u'_q}$-short by Lemma~\ref{lem:quasi}(d). Hence
+\[
+  \Psi_\omega(E^+_q)-\Psi_\omega(E_q)+\Bigl(\Psi_\omega(\pi(p_qu_q))-\Psi_\omega(\pi(p_q))\Bigr)
+\]
+is $(18+2\abs{u'_q})$-short. Summing over $q$, the first two terms telescope to $\Psi_\omega(E^+_m)-\Psi_\omega(E_1)=0$.
+\end{proof}
+
+% ==============================================================================
+\section{Counting leaves in a tree word}\label{sec:count}
+% ==============================================================================
+
+Fix a labelled tree $\cT$ and a letter $x\in\{t,T\}$, and write $\mu=\mu_x$. Define the weight function $\omega=\omega_x$ by
+\[
+  \omega(N(\gamma))=\mu(\gamma0)\ \text{ for every internal node }\gamma,\qquad \omega(n)=0\ \text{ for all other } n .
+\]
+This is well defined because $N$ is injective, and all values of $\omega$ lie in $V_x$. For a node $\beta$ put
+\[
+  \Lambda(\beta)=\sum_{\gamma\,:\,\gamma1\le\beta}\mu(\gamma0),
+\]
+the number of leaves with letter $x$ that lie to the left of $\beta$. Then $\Lambda(\eps)=0$, $\Lambda(\beta0)=\Lambda(\beta)$ and $\Lambda(\beta1)=\Lambda(\beta)+\mu(\beta0)$.
+
+\begin{lemma}[path words]\label{lem:path}
+Let $\beta$ be a node and $z$ a prefix of $P(\beta)$. The occurrences in $z$, in the sense of Definition~\ref{def:psi}, correspond bijectively to the nodes $\gamma$ such that $\gamma1\le\beta$ and $P(\gamma)\,b$ is a prefix of $z$; the occurrence that belongs to $\gamma$ has exponent $N(\gamma)$ and ends with the last letter of $P(\gamma)\,b$. Consequently $\Psi_\omega(z)=\Phi_\omega(z)$, and
+\begin{align*}
+  &\Phi_\omega(y)=0 &&\text{for every prefix $y$ of $c(\eps)$,}\\
+  &\Phi_\omega(P(\beta)\,y)=\Lambda(\beta) &&\text{for every prefix $y$ of $c(\beta0)$, if $\beta$ is internal,}\\
+  &\Phi_\omega(P(\beta)\,y)=\Lambda(\beta)+\mu(\beta0) &&\text{for every non-empty prefix $y$ of $c(\beta1)$, if $\beta$ is internal.}
+\end{align*}
+In particular $\Phi_\omega(P(\beta))=\Lambda(\beta)$ for every node $\beta$.
+\end{lemma}
+
+\begin{proof}
+Write $\beta=\beta_1\beta_2\cdots\beta_r$ with $\beta_i\in\{0,1\}$, so that $P(\beta)=c(\eps)\,c(\beta_1)\,c(\beta_1\beta_2)\cdots c(\beta)$. Every letter $b$ of $P(\beta)$ is the last letter of a code (a \emph{final} $b$) or the first letter of the code of $\eps$ or of a node that ends with $1$ (an \emph{initial} $b$). An initial $b$ is followed by $a$, because the labels are positive, and a final $b$ is preceded by $a$. Hence in an occurrence of $bb$ the first letter is final, say it is the last letter of $c(\gamma)$, and the second letter is not final, so it is initial; being the letter after $c(\gamma)$, it is the first letter of $c(\gamma1)$, and $\gamma1\le\beta$. Conversely, for every $\gamma$ with $\gamma1\le\beta$ the last letter of $c(\gamma)$ and the first letter of $c(\gamma1)$ form an occurrence of $bb$, which ends with the last letter of $P(\gamma)\,b$.
+
+In $P(\beta)$ the block $a^{N(\gamma)}$ of the code $c(\gamma)$ is preceded by a letter $b$: by the initial $b$ of $c(\gamma)$ if $\gamma=\eps$ or $\gamma$ ends with $1$, and by the final $b$ of the code of the parent of $\gamma$ if $\gamma$ ends with $0$. So the occurrence of $bb$ that belongs to $\gamma$ is the end of an occurrence of $b\,a^{N(\gamma)}\,b\,b$ and of no occurrence with another exponent. Since every occurrence in the sense of Definition~\ref{def:psi} ends with $bb$, this proves the first statement, for $P(\beta)$ and then for its prefixes.
+
+As $z$ is positive, it is reduced and $\inv z$ consists of the letters $A$ and $B$, so $\Phi_\omega(\inv z)=0$ and $\Psi_\omega(z)=\Phi_\omega(z)=\sum\omega(N(\gamma))=\sum\mu(\gamma0)$, the sum over the nodes $\gamma$ of the first statement. The code $c(\eps)=b\,a^{N(\eps)}\,b$ does not contain $bb$. The nodes $\gamma$ with $\gamma1\le\beta0$ are those with $\gamma1\le\beta$, and for these $P(\gamma)\,b$ is a prefix of $P(\beta)$. The nodes $\gamma$ with $\gamma1\le\beta1$ are those with $\gamma1\le\beta$ together with $\gamma=\beta$, and $P(\beta)\,b$ is a prefix of $P(\beta)\,y$ as soon as $y$ is a non-empty prefix of $c(\beta1)$. The last statement is the case where $y$ is a whole code, because $\Lambda(\eps)=0$, $\Lambda(\beta0)=\Lambda(\beta)$ and $\Lambda(\beta1)=\Lambda(\beta)+\mu(\beta0)$.
+\end{proof}
+
+Let $w=w(\cT)$. For $0\le\tau\le\abs{w}$ let $w[0,\tau)$ be the prefix of length $\tau$, let $v(\tau)$ be the reduced word of $\pi(w[0,\tau))$, and let $\kappa(\tau)=\abs{w[0,\tau)}_x$.
+
+\begin{lemma}[prefixes of a tree word]\label{lem:prefix}
+For every $\tau$ the word $v(\tau)$ belongs to $\Pref$, and
+\[
+  \kappa(\tau)=\Psi_\omega\bigl(v(\tau)\bigr)+\delta\qquad\text{for some }\delta\in V_x .
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:path} the functions $\Psi_\omega$ and $\Phi_\omega$ agree on $\Pref$, so it suffices to prove the statement with $\Phi_\omega$ in place of $\Psi_\omega$. For a node $\beta$ let $s_\beta\le e_\beta$ be the times at which the occurrence of $W(\beta)$ in $w$ begins and ends. Consider the statement
+\begin{quote}
+$(I_\beta)$\quad If $v(s_\beta)=P(\beta)$ and $\kappa(s_\beta)=\Lambda(\beta)$, then for all $\tau\in[s_\beta,e_\beta]$ we have $v(\tau)\in\Pref$ and $\kappa(\tau)-\Phi_\omega(v(\tau))\in V_x$, and moreover $v(e_\beta)=P(\beta)$ and $\kappa(e_\beta)=\Lambda(\beta)+\mu(\beta)$.
+\end{quote}
+We prove $(I_\beta)$ by induction on the height of $\beta$. Assume its hypothesis.
+
+If $\beta$ is a leaf, then $W(\beta)$ is one letter, $v$ stays equal to $P(\beta)$, and $\kappa$ takes the values $\Lambda(\beta)$ and $\Lambda(\beta)+\mu(\beta)$, where $\mu(\beta)\in\{0,1\}$. Since $\Phi_\omega(P(\beta))=\Lambda(\beta)$ by Lemma~\ref{lem:path}, the difference is $0$ or $\mu(\beta)$.
+
+If $\beta$ is internal, the occurrence of $W(\beta)$ is $c(\beta0)\,W(\beta0)\,\cb{\beta0}\,c(\beta1)\,W(\beta1)\,\cb{\beta1}$, and we follow it through its six parts, using Lemma~\ref{lem:path} for the values of $\Phi_\omega$.
+\begin{itemize}
+  \item While $c(\beta0)$ is read, $v=P(\beta)\,y$ with $y$ a prefix of $c(\beta0)$, so $\Phi_\omega(v)=\Lambda(\beta)=\kappa$. At the end $v=P(\beta0)$ and $\kappa=\Lambda(\beta0)$, which is the hypothesis of $(I_{\beta0})$.
+  \item During $W(\beta0)$ we use $(I_{\beta0})$. At the end $v=P(\beta0)$ and $\kappa=\Lambda(\beta)+\mu(\beta0)$.
+  \item While $\cb{\beta0}$ is read, $v=P(\beta)\,y$ with $y$ a prefix of $c(\beta0)$, so $\Phi_\omega(v)=\Lambda(\beta)$ and $\kappa-\Phi_\omega(v)=\mu(\beta0)$.
+  \item While $c(\beta1)$ is read, $v=P(\beta)\,y$ with $y$ a non-empty prefix of $c(\beta1)$, so $\Phi_\omega(v)=\Lambda(\beta)+\mu(\beta0)=\kappa$. At the end $v=P(\beta1)$ and $\kappa=\Lambda(\beta1)$, the hypothesis of $(I_{\beta1})$.
+  \item During $W(\beta1)$ we use $(I_{\beta1})$. At the end $v=P(\beta1)$ and $\kappa=\Lambda(\beta)+\mu(\beta0)+\mu(\beta1)$.
+  \item While $\cb{\beta1}$ is read and $v\ne P(\beta)$, we have $v=P(\beta)\,y$ with $y$ a non-empty prefix of $c(\beta1)$, so $\Phi_\omega(v)=\Lambda(\beta)+\mu(\beta0)$ and $\kappa-\Phi_\omega(v)=\mu(\beta1)$. At the end $v=P(\beta)$ and $\kappa=\Lambda(\beta)+\mu(\beta)$, so the difference is $\mu(\beta)$.
+\end{itemize}
+This proves $(I_\beta)$ for all nodes. Now consider $w=c(\eps)\,W(\eps)\,\cb{\eps}$. While $c(\eps)$ is read, $v$ is a prefix of $c(\eps)$, $\Phi_\omega(v)=0$ and $\kappa=0$. At the end $v=P(\eps)$ and $\kappa=0=\Lambda(\eps)$, so $(I_\eps)$ applies during $W(\eps)$. While $\cb{\eps}$ is read, $v$ is a prefix of $c(\eps)$, $\Phi_\omega(v)=0$ and $\kappa=\mu(\eps)$.
+\end{proof}
+
+\begin{proposition}\label{prop:count}
+Let $\cT$ be a labelled tree, $x\in\{t,T\}$, and suppose that
+\[
+  w(\cT)=w_0\,u_1\,w_1\cdots u_m\,w_m .
+\]
+Let $u'_1,\dots,u'_m\in\Sigma^*$ be words of total length $C$ with $\pi(w_0\,u'_1\,w_1\cdots u'_m\,w_m)=1$. Then
+\[
+  \abs{u_1}_x+\dots+\abs{u_m}_x
+\]
+is a sum of at most $20m+2C$ terms, each of the form $\pm v$ with $v\in V_x$.
+\end{proposition}
+
+\begin{proof}
+Let $p_q$ be the prefix of $w(\cT)$ before $u_q$. By Lemma~\ref{lem:prefix},
+\[
+  \abs{u_q}_x=\abs{p_qu_q}_x-\abs{p_q}_x=\Psi_\omega(\pi(p_qu_q))-\Psi_\omega(\pi(p_q))+\delta''_q-\delta'_q
+\]
+with $\delta'_q,\delta''_q\in V_x$. By Lemma~\ref{lem:treeword} we have $\pi(w(\cT))=1$, so Lemma~\ref{lem:tele} applies, and the sum over $q$ of the differences of $\Psi_\omega$ is $(18m+2C)$-short. All values of $\omega$ lie in $V_x$. Together with the $2m$ numbers $\delta''_q$ and $-\delta'_q$ this gives at most $20m+2C$ terms.
+\end{proof}
+
+% ==============================================================================
+\section{Short sums of powers of two and of three}\label{sec:arith}
+% ==============================================================================
+
+\begin{lemma}\label{lem:terms}
+Let $d,e,U\ge0$.
+\begin{enumerate}
+  \item[\textup{(a)}] If $0\le i\le d$, then $2^d$ divides $2^U2^i$, or $2^U2^i\le\frac12\,2^d$.
+  \item[\textup{(b)}] If $0\le j\le e$ and $\epsilon\in\{1,2\}$, then $3^e$ divides $3^U\epsilon\,3^j$, or $3^U\epsilon\,3^j\le\frac23\,3^e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $U+i\ge d$ the first alternative of (a) holds, and otherwise $2^{U+i}\le2^{d-1}$. If $U+j\ge e$ the first alternative of (b) holds, and otherwise $\epsilon\,3^{U+j}\le2\cdot3^{e-1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:core}
+For all integers $n\ge0$ and $c\ge1$ there is an integer $H=H(n,c)\ge1$ with the following property. Let $d,e\ge0$, $X=2^d$ and $Y=3^e$. Let $A$ be a sum of $r$ numbers of the form $\pm2^i$ with $0\le i\le d$, and $B$ a sum of $s$ numbers of the form $\pm3^j$ or $\pm2\cdot3^j$ with $0\le j\le e$, where $r+s\le n$. If
+\[
+  X\le cA\le(c-1)X,
+\]
+then
+\[
+  XY\le H\cdot\abs{AY-BX}.
+\]
+\end{lemma}
+
+In other words, a sum of few numbers $\pm2^{-i}$ that lies in the interval $[1/c,\,1-1/c]$ has distance at least $1/H$ from every sum of few numbers $\pm3^{-j}$ and $\pm2\cdot3^{-j}$.
+
+\begin{proof}
+By induction on $n$. For $n=0$ we have $A=0$, which contradicts $X\le cA$, and any $H$ will do. Let $n\ge1$, put $H'=H(n-1,2c)$, choose $U$ with $2^U\ge4H'+2c$, and let $H=2^U3^U+2H'$. Let $A=\sum\alpha_i$ and $B=\sum\beta_j$ be as in the statement and put $M=\abs{AY-BX}$.
+
+\emph{Case 1: $X$ divides $2^U\alpha_i$ for all $i$, and $Y$ divides $3^U\beta_j$ for all $j$.} Then $2^UA=XA_1$ and $3^UB=YB_1$ with integers $A_1,B_1$, and
+\[
+  2^U3^U(AY-BX)=XY\,(3^UA_1-2^UB_1).
+\]
+If the last factor were $0$, then $2^U$ would divide $3^UA_1$, hence $A_1$, and $A$ would be an integer multiple of $X$. This is impossible, because $0<X/c\le A\le(1-1/c)X<X$. So the last factor is a non-zero integer and $XY\le2^U3^UM\le HM$.
+
+\emph{Case 2: $X$ does not divide $2^U\alpha$ for some term $\alpha=\alpha_i$.} By Lemma~\ref{lem:terms}(a), $2^U\abs\alpha\le X/2$. Let $A'=A-\alpha$, a sum of $r-1$ terms. Since $2c\abs\alpha\le2^U\abs\alpha\le X/2$,
+\[
+  2cA'\ge2X-\tfrac12X\ge X\qquad\text{and}\qquad 2cA'\le2(c-1)X+\tfrac12X\le(2c-1)X .
+\]
+The induction hypothesis for $n-1$ and $2c$ gives $XY\le H'\abs{A'Y-BX}\le H'M+H'\abs\alpha Y$, and $H'\abs\alpha Y\le XY/8$ because $4H'\abs\alpha\le2^U\abs\alpha\le X/2$. Hence $XY\le2H'M\le HM$.
+
+\emph{Case 3: $Y$ does not divide $3^U\beta$ for some term $\beta=\beta_j$.} By Lemma~\ref{lem:terms}(b), $3^U\abs\beta\le2Y/3$. Let $B'=B-\beta$. From $X\le cA\le(c-1)X$ we get $X\le2cA\le(2c-1)X$, and the induction hypothesis gives $XY\le H'\abs{AY-B'X}\le H'M+H'\abs\beta X$. Now $4H'\abs\beta\le2^U\abs\beta\le3^U\abs\beta\le2Y/3$, so $H'\abs\beta X\le XY/6$ and again $XY\le2H'M\le HM$.
+\end{proof}
+
+For $d,e\ge0$ define two sets of integers,
+\begin{align*}
+  \cV_{d,e}&=\{0\}\cup\{2^i3^e:0\le i\le d\}\cup\{3^j,\ 2\cdot3^j:0\le j<e\},\\
+  \cV'_{d,e}&=\{0\}\cup\{3^j2^d,\ 2\cdot3^j2^d:0\le j\le e\}\cup\{2^i:0\le i<d\}.
+\end{align*}
+
+\begin{proposition}\label{prop:arith}
+For all integers $K,C\ge0$ and $c\ge1$ there is $D_0$ such that for all $d,e\ge D_0$ there are no integers $\ell,\rho$ with the following four properties:
+\begin{enumerate}
+  \item[\textup{(i)}] $\ell$ is a sum of at most $K$ terms $\pm v$ with $v\in\cV_{d,e}$;
+  \item[\textup{(ii)}] $\rho$ is a sum of at most $K$ terms $\pm v$ with $v\in\cV'_{d,e}$;
+  \item[\textup{(iii)}] $\abs{\ell-\rho}\le C$;
+  \item[\textup{(iv)}] $2^d3^e\le c\,\ell$ and $3\ell\le2\cdot2^d3^e$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $c'=2c+4$ and $H=H(2K,c')$ from Lemma~\ref{lem:core}, and choose $D_0$ so that $2^{D_0}$ is larger than $12K(c+1)$ and than $3H(K+C+1)$. Let $d,e\ge D_0$, $X=2^d$, $Y=3^e$, and suppose $\ell,\rho$ satisfy (i)--(iv).
+
+In (i), the terms $\pm2^i3^e$ are multiples of $Y$ and all other terms have absolute value at most $Y$. So $\ell=AY+s$, where $A$ is a sum of at most $K$ numbers $\pm2^i$ with $i\le d$ and $\abs s\le KY$. In the same way $\rho=BX+s'$, where $B$ is a sum of at most $K$ numbers $\pm3^j$ or $\pm2\cdot3^j$ with $j\le e$ and $\abs{s'}\le KX$.
+
+By (iv), $XY\le c\ell\le cAY+cKY$ and $3AY-3KY\le3\ell\le2XY$, that is,
+\[
+  X\le cA+cK\qquad\text{and}\qquad 3A\le2X+3K .
+\]
+Since $X>12K(c+1)$, the first inequality gives $A>0$ and $c'A\ge2(X-cK)\ge X$, and the second gives $3c'A\le(2c+4)(2X+3K)\le3(2c+3)X$. So $X\le c'A\le(c'-1)X$. By (iii),
+\[
+  \abs{AY-BX}=\abs{\ell-\rho-s+s'}\le C+KY+KX .
+\]
+Lemma~\ref{lem:core} now gives $XY\le H(C+KY+KX)\le H(K+C+1)(X+Y)$. But $H(K+C+1)<X/3$ and $H(K+C+1)<Y/3$, so the right-hand side is smaller than $\frac23XY$, a contradiction.
+\end{proof}
+
+% ==============================================================================
+\section{Proof of the theorem}\label{sec:proof}
+% ==============================================================================
+
+For a labelled tree $\mathcal{S}$ let $\BB_d[\mathcal{S}]$ be the complete binary tree of depth $d$ with a copy of $\mathcal{S}$ attached at each of its $2^d$ leaves. Let $\TT_0[\mathcal{S}]=\mathcal{S}$, and let $\TT_{e+1}[\mathcal{S}]$ be the tree whose root has the $0$-child $\TT_e[\mathcal{S}]$ and whose $1$-child is an internal node, both of whose children are copies of $\TT_e[\mathcal{S}]$. So $\TT_e[\mathcal{S}]$ is a complete ternary tree of depth $e$, written with binary nodes, with $3^e$ copies of $\mathcal{S}$ attached.
+
+\begin{definition}\label{def:witness}
+For $d,e\ge0$ let $\cT_{d,e}$ be the labelled tree whose root has the $0$-subtree $\BB_d[\TT_e[\,t\,]]$ and the $1$-subtree $\TT_e[\BB_d[\,T\,]]$, where $t$ and $T$ stand for a single leaf with that letter, with any injective labelling by positive integers.
+\end{definition}
+
+For example one can take $N(\beta)$ to be the integer with binary expansion $1\beta$.
+
+\begin{lemma}\label{lem:witness}
+Let $w=w(\cT_{d,e})$. Then $\abs{w}_t=\abs{w}_T=2^d3^e$, so $w\in\WP$. Moreover $V_t\subseteq\cV_{d,e}$ and $V_T\subseteq\cV'_{d,e}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:treeword}, $\pi(w)=1$ and $\abs{w}_x=\mu_x(\eps)$. In the $0$-subtree all leaves carry $t$. A node in the binary part, at height $i$ above the attached ternary trees, has $2^i3^e$ leaves below it, with $0\le i\le d$; a node inside an attached ternary tree, other than its root, has $3^j$ or $2\cdot3^j$ leaves below it, with $j<e$. In the $1$-subtree all leaves carry $T$. A node in the ternary part has $3^j2^d$ or $2\cdot3^j2^d$ leaves below it, with $j\le e$, and a node inside an attached binary tree, other than its root, has $2^i$ leaves below it, with $i<d$. The root of $\cT_{d,e}$ has $2^d3^e$ leaves of each kind below it, and a node of one subtree has no leaves of the other kind below it.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose $\WP=L(G)$ for a grammar $G$ as in Section~\ref{sec:mcfg}, with constants $k,r_0,R_0,C_0$. Put
+\[
+  K=20k+2C_0,\qquad c=2(r_0+1),
+\]
+let $D_0$ be given by Proposition~\ref{prop:arith} for $K$, $c$ and $C=C_0$, and choose $d,e\ge D_0$ with $2^d\ge\max(1,6R_0)$. Let $w=w(\cT_{d,e})$. By Lemma~\ref{lem:witness}, $w\in\WP=L(G)$ and $\abs{w}_t=\abs{w}_T=2^d3^e$.
+
+Fix a derivation tree of $S(w)$. By Lemma~\ref{lem:mid} with $x=t$ there is a node with fact $f=A(u_1,\dots,u_m)$, $m\le k$, such that
+\begin{equation}\label{eq:window}
+  2^d3^e\le c\,\abs{f}_t\qquad\text{and}\qquad 3\,\abs{f}_t\le2\cdot2^d3^e .
+\end{equation}
+By Lemma~\ref{lem:context}, $w=w_0\,u_{\sigma(1)}\,w_1\cdots u_{\sigma(m)}\,w_m$, and with $\hat u=\hat u^A$ the word
+\[
+  w'=w_0\,\hat u_{\sigma(1)}\,w_1\cdots\hat u_{\sigma(m)}\,w_m
+\]
+belongs to $L(G)=\WP$.
+
+\emph{Weight.} The words $w$ and $w'$ have the same letters outside the tuple. Since both belong to $\WP$, we get $\abs{f}_t-\abs{f}_T=\sum_q(\abs{\hat u_q}_t-\abs{\hat u_q}_T)$, hence
+\begin{equation}\label{eq:weight}
+  \bigl\lvert\,\abs{f}_t-\abs{f}_T\,\bigr\rvert\le C_0 .
+\end{equation}
+
+\emph{Counting.} Since $\pi(w')=1$ and the $\hat u_q$ have total length at most $C_0$, Proposition~\ref{prop:count} applies to $w$ with the tuples $(u_{\sigma(q)})_q$ and $(\hat u_{\sigma(q)})_q$, for $x=t$ and for $x=T$. With Lemma~\ref{lem:witness} it shows that $\ell=\abs{f}_t$ is a sum of at most $20m+2C_0\le K$ terms $\pm v$ with $v\in\cV_{d,e}$, and that $\rho=\abs{f}_T$ is a sum of at most $K$ terms $\pm v$ with $v\in\cV'_{d,e}$.
+
+So $\ell$ and $\rho$ satisfy (i) and (ii) of Proposition~\ref{prop:arith}; (iii) is~\eqref{eq:weight} and (iv) is~\eqref{eq:window}. This contradicts Proposition~\ref{prop:arith}.
+\end{proof}
+
+% ==============================================================================
+\section{Consequences}\label{sec:cor}
+% ==============================================================================
+
+\begin{proof}[Proof of Corollary~\ref{cor:subgroup}]
+Let $X$ be a finite generating set of the group $H$, and choose words over $X\cup X^{-1}$ that represent the images of $a,b,t$ and of their inverses. This defines a homomorphism $\psi$ from $\Sigma^*$ to $(X\cup X^{-1})^*$ such that $\psi^{-1}$ of the word problem of $H$ is $\WP$. Multiple context-free languages are closed under inverse homomorphisms, because they form a full abstract family of languages~\cite[Theorem~3.9]{seki}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:raag}]
+(ii)$\Rightarrow$(iii): the group of a complete graph is free abelian, and the group of a disjoint union is the free product of the groups of the parts.
+
+(iii)$\Rightarrow$(i): the word problem of\/ $\Z^n$ is multiple context-free~\cite{salvati,ho,gms}, and the class of groups with multiple context-free word problem is closed under free products~\cite{ks}.
+
+(i)$\Rightarrow$(ii): suppose that some connected component of\/ $\Gamma$ is not complete. Then $\Gamma$ has vertices $x,y,z$ such that $y$ is adjacent to $x$ and to $z$, while $x$ and $z$ are not adjacent: take two non-adjacent vertices of that component at minimal distance. The subgroup of $A(\Gamma)$ generated by a set of vertices is the right-angled Artin group of the induced subgraph~\cite{charney}, so $x,y,z$ generate a copy of $F_2\times\Z$, and by Corollary~\ref{cor:subgroup} the word problem of $A(\Gamma)$ is not multiple context-free.
+\end{proof}
+
+So among right-angled Artin groups the positive results of~\cite{salvati,ho,gms,ks} are the only ones.
+
+% ==============================================================================
+\section{The formalisation}\label{sec:lean}
+% ==============================================================================
+
+Theorem~\ref{thm:main} has been formalised in Lean~4 (version 4.36.0), using only the core library. The development is completely self-contained (about $4{,}500$ lines across fourteen modules, with no external dependencies) and is publicly available at \url{https://github.com/feiguoxiang/f2xz-not-mcfl}. It contains no \lean{sorry} and no additional axiom; the command \lean{\#print axioms} reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The final statement reads
+
+\begin{lstlisting}
+theorem word_problem_not_mcf :
+    ¬ ∃ (N : Type) (G : GMCFG N Sym), ∀ w, G.Lang w ↔ GEq w []
+\end{lstlisting}
+
+\noindent Here \lean{Sym} is the six-letter alphabet. The relation \lean{GEq} is equality in the group $\langle a,b,t\mid ta=at,\ tb=bt\rangle$: it is the equivalence relation on words generated by deleting a factor $x\,x^{-1}$, for any of the six letters $x$, and by replacing a factor $ta$ by $at$ or $tb$ by $bt$, anywhere in a word. The type \lean{GMCFG N Sym} consists of the multiple context-free grammars of Seki et al.~\cite{seki} with nonterminals in \lean{N} and a finite list of rules: in every rule each variable of the body occurs at most once in the head, and need not occur at all. \lean{G.Lang} is the generated language.
+
+The statement is obtained from three parts.
+\begin{itemize}
+  \item \lean{wp\_not\_mcf} is the theorem as it is proved in Sections~\ref{sec:mcfg}--\ref{sec:proof}: for the non-erasing grammars of Definition~\ref{def:mcfg}, and for the predicate \lean{WP}, which says that the letters $a,b,A,B$ of a word, read from left to right onto a stack on which a letter cancels against its inverse, leave the empty stack, and that $t$ and $T$ occur equally often.
+  \item \lean{wp\_iff\_geq} shows that \lean{WP w} holds exactly when \lean{GEq w []}. A second form, \lean{wp\_iff\_trivial}, shows that \lean{WP w} holds exactly when $w$ evaluates to the identity in every group, for every choice of elements $a,b,t$ such that $t$ commutes with $a$ and $b$.
+  \item \lean{exists\_nonerasing} is the part of~\cite[Lemma~2.2]{seki} that concerns condition~(f3): every grammar in the sense of Seki et al.\ is equivalent to a non-erasing one. The construction keeps, for every nonterminal, a record of which components are still used.
+\end{itemize}
+Corollaries~\ref{cor:subgroup} and~\ref{cor:raag}, which rest on further results from the literature, are not formalised.
+
+The formal proof of \lean{wp\_not\_mcf} follows the text closely. Table~\ref{tab:lean} lists the correspondence. A few points of the formal development differ in presentation. The function $\Phi_\omega$ is defined by an automaton with states $s_0$, $s_1(n)$ and $s_2(n)$ instead of by occurrences of factors. The statement that a number is $K$-short is made uniformly in $\omega$: the numbers $n_i$ and $n'_j$ do not depend on $\omega$. Lemma~\ref{lem:core} is proved for abstract integers $X,Y>0$ and terms that satisfy the conclusion of Lemma~\ref{lem:terms} for every $U$. The formal counterpart of Lemma~\ref{lem:prefix} states only the identity for $\kappa(\tau)$; that $v(\tau)$ is a prefix of a path word appears inside its proof.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Text & File & Lean name\\
+\midrule
+Definition~\ref{def:mcfg} & \lean{MCFG.lean} & \lean{MCFG}, \lean{Yield}, \lean{Lang}\\
+Free-group reduction normaliser & \lean{FreeGroup.lean} & \lean{FGWord}, \lean{stk}, \lean{reduce}, \lean{cl}\\
+Lemmas~\ref{lem:context} and~\ref{lem:mid} & \lean{Context.lean} & \lean{Valid}, \lean{descent}, \lean{exists\_mid}\\
+Definition~\ref{def:tree} & \lean{Tree.lean} & \lean{Tree}, \lean{body}, \lean{word}, \lean{mu}, \lean{Good}\\
+Lemma~\ref{lem:treeword} & \lean{Tree.lean}, \lean{Witness.lean} & \lean{word\_trivial}, \lean{word\_count}, \lean{mu\_node}\\
+Definition~\ref{def:psi} & \lean{Defs.lean} & \lean{step}, \lean{run}, \lean{occ}, \lean{Psi}, \lean{Short}\\
+Lemma~\ref{lem:quasi} & \lean{Brooks.lean} & \lean{occ\_append}, \lean{psi\_reduce\_inv},\\
+ & & \lean{psi\_reduce\_append}, \lean{psi\_short}\\
+Lemma~\ref{lem:tele} & \lean{Telescope.lean} & \lean{telescope}\\
+Weight function $\omega_x$; Lemmas~\ref{lem:path}, \ref{lem:prefix} & \lean{Tree.lean} & \lean{omega}, \lean{prefix\_count}\\
+Proposition~\ref{prop:count} & \lean{Main.lean} & \lean{cnt\_sumOf}\\
+Lemma~\ref{lem:terms} & \lean{Arith.lean} & \lean{pa\_pow}, \lean{pb\_pow}\\
+Lemma~\ref{lem:core} & \lean{Arith.lean} & \lean{core}\\
+Proposition~\ref{prop:arith} & \lean{Arith.lean} & \lean{arith\_final}\\
+Definition~\ref{def:witness}, Lemma~\ref{lem:witness} & \lean{Witness.lean} & \lean{wit}, \lean{wit\_good}, \lean{wit\_count\_t}, \lean{wit\_count\_T},\\
+ & & \lean{wit\_val\_t}, \lean{wit\_val\_T}\\
+Theorem~\ref{thm:main}, non-erasing grammars & \lean{Main.lean} & \lean{wp\_not\_mcf}\\
+\midrule
+Word problem of the presentation & \lean{Group.lean} & \lean{GEq}, \lean{wp\_iff\_geq}, \lean{wp\_iff\_trivial}\\
+Non-erasing normal form~\cite[Lemma~2.2]{seki} & \lean{NormalForm.lean} & \lean{GMCFG}, \lean{exists\_nonerasing}\\
+Theorem~\ref{thm:main} & \lean{Final.lean} & \lean{word\_problem\_not\_mcf}\\
+\bottomrule
+\end{tabular}
+\caption{Statements of the text and their formal counterparts.}\label{tab:lean}
+\end{table}
+
+\paragraph{Acknowledgements.}
+Large language models were used as research and engineering assistants during the exploration of proof strategies, the drafting of the exposition, and the construction of the Lean~4 formalisation. All definitions and statements were reviewed by the author, and the main theorem (\lean{word\_problem\_not\_mcf} and \lean{word\_problem\_not\_mcf'}) is mechanically verified by the Lean~4 kernel without \lean{sorry} or non-standard axioms.
+
+% ==============================================================================
+%  References
+% ==============================================================================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.2pt}
+
+\bibitem{brooks}
+Robert Brooks.
+\newblock Some remarks on bounded cohomology.
+\newblock In \emph{Riemann Surfaces and Related Topics: Proceedings of the 1978 Stony Brook Conference}, Annals of Mathematics Studies~97, pages 53--63. Princeton University Press, 1981.
+
+\bibitem{charney}
+Ruth Charney.
+\newblock An introduction to right-angled Artin groups.
+\newblock \emph{Geometriae Dedicata}, 125:141--158, 2007.
+
+\bibitem{defl}
+Andrew Duncan, Murray Elder, Lisa Frenkel, and Mengfan Lyu.
+\newblock A substitution lemma for multiple context-free languages.
+\newblock Preprint, arXiv:2509.02117, 2026.
+
+\bibitem{dunwoody}
+Martin~J. Dunwoody.
+\newblock The accessibility of finitely presented groups.
+\newblock \emph{Inventiones Mathematicae}, 81(3):449--457, 1985.
+
+\bibitem{gms}
+Kilian Gebhardt, Fr\'ed\'eric Meunier, and Sylvain Salvati.
+\newblock $O_n$ is an $n$-MCFL.
+\newblock \emph{Journal of Computer and System Sciences}, 127:41--52, 2022.
+
+\bibitem{gks}
+Robert~H. Gilman, Robert~P. Kropholler, and Saul Schleimer.
+\newblock Groups whose word problems are not semilinear.
+\newblock \emph{Groups Complexity Cryptology}, 10(2):53--62, 2018.
+
+\bibitem{ho}
+Meng-Che Ho.
+\newblock The word problem of $\mathbb{Z}^n$ is a multiple context-free language.
+\newblock \emph{Groups Complexity Cryptology}, 10(1):9--15, 2018.
+
+\bibitem{ks}
+Robert~P. Kropholler and Davide Spriano.
+\newblock Closure properties in the class of multiple context-free groups.
+\newblock \emph{Groups Complexity Cryptology}, 11(1):1--15, 2019.
+
+\bibitem{ls}
+Markus Lohrey and Benjamin Steinberg.
+\newblock The submonoid and rational subset membership problems for graph groups.
+\newblock \emph{Journal of Algebra}, 320(2):728--755, 2008.
+
+\bibitem{lean4}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The Lean~4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, LNCS 12699, pages 625--635. Springer, 2021.
+
+\bibitem{mullerschupp}
+David~E. Muller and Paul~E. Schupp.
+\newblock Groups, the theory of ends, and context-free languages.
+\newblock \emph{Journal of Computer and System Sciences}, 26(3):295--310, 1983.
+
+\bibitem{salvati}
+Sylvain Salvati.
+\newblock MIX is a 2-MCFL and the word problem in $\mathbb{Z}^2$ is captured by the IO and the OI hierarchies.
+\newblock \emph{Journal of Computer and System Sciences}, 81(7):1252--1277, 2015.
+
+\bibitem{seki}
+Hiroyuki Seki, Takashi Matsumura, Mamoru Fujii, and Tadao Kasami.
+\newblock On multiple context-free grammars.
+\newblock \emph{Theoretical Computer Science}, 88(2):191--229, 1991.
+
+\bibitem{vwj}
+K.~Vijay-Shanker, David~J. Weir, and Aravind~K. Joshi.
+\newblock Characterizing structural descriptions produced by various grammatical formalisms.
+\newblock In \emph{Proceedings of the 25th Annual Meeting of the Association for Computational Linguistics}, pages 104--111. Association for Computational Linguistics, 1987.
+
+\end{thebibliography}
+
+\end{document}
