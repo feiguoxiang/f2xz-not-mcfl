@@ -1,5 +1,7 @@
 # The word problem of $F_2 \times \mathbb{Z}$ is not multiple context-free
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24631408.svg)](https://doi.org/10.5281/zenodo.24631408)
+
 **Author:** FEI Guoxiang · ORCID: [`0009-0002-8510-5794`](https://orcid.org/0009-0002-8510-5794) · `gxfguoxiang@gmail.com`
 
 A self-contained Lean 4 formalisation (core library only, zero Mathlib, zero external dependencies, zero `sorry`) proving that the word problem of $F_2 \times \mathbb{Z}$ is not a multiple context-free language (Conjecture 13 of Gilman, Kropholler and Schleimer, 2018).

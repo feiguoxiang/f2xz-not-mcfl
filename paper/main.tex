@@ -486,7 +486,7 @@ So among right-angled Artin groups the positive results of~\cite{salvati,ho,gms,
 \section{The formalisation}\label{sec:lean}
 % ==============================================================================
 
-Theorem~\ref{thm:main} has been formalised in Lean~4 (version 4.36.0), using only the core library. The development is completely self-contained (about $4{,}500$ lines across fourteen modules, with no external dependencies) and is publicly available at \url{https://github.com/feiguoxiang/f2xz-not-mcfl}. It contains no \lean{sorry} and no additional axiom; the command \lean{\#print axioms} reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The final statement reads
+Theorem~\ref{thm:main} has been formalised in Lean~4 (version 4.36.0), using only the core library. The development is completely self-contained (about $4{,}500$ lines across fourteen modules, with no external dependencies) and is publicly available at \url{https://github.com/feiguoxiang/f2xz-not-mcfl} (archived at \href{https://doi.org/10.5281/zenodo.24631408}{doi:10.5281/zenodo.24631408}). It contains no \lean{sorry} and no additional axiom; the command \lean{\#print axioms} reports only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The final statement reads
 
 \begin{lstlisting}
 theorem word_problem_not_mcf :
